@@ -1,0 +1,56 @@
+#include <IRremoteESP8266.h> // need to load this library from library manager 
+#include <IRrecv.h>
+#include <IRutils.h>
+
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+// -------- LCD --------
+LiquidCrystal_I2C lcd(0x27, 16, 2);   // Change to 0x3F if needed
+
+// -------- IR --------
+const uint16_t IR_PIN = D5;           // GPIO14
+IRrecv irrecv(IR_PIN);
+decode_results results;
+
+void setup() {
+  Serial.begin(115200);
+
+  lcd.init();
+  lcd.backlight();
+  lcd.clear();
+  lcd.setCursor(0, 0);
+  lcd.print("IR Code Tester");
+  lcd.setCursor(0, 1);
+  lcd.print("Waiting...");
+
+  irrecv.enableIRIn();  // Start IR receiver
+}
+
+void loop() {
+  if (irrecv.decode(&results)) {
+
+    lcd.clear();
+
+    // Protocol
+    lcd.setCursor(0, 0);
+    lcd.print(typeToString(results.decode_type));
+
+    // HEX code
+    lcd.setCursor(0, 1);
+    lcd.print("0x");
+    lcd.print(results.value, HEX);
+
+    // Serial output (full detail)
+    Serial.println("---------------");
+    Serial.print("Protocol: ");
+    Serial.println(typeToString(results.decode_type));
+    Serial.print("HEX: 0x");
+    Serial.println(results.value, HEX);
+    Serial.print("Raw: ");
+    Serial.println(results.value);
+    Serial.println("---------------");
+
+    irrecv.resume();   // Ready for next button
+  }
+}
